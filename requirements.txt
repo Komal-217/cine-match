@@ -1,0 +1,12 @@
+# Libraries this project needs. Install them all with:
+#   pip install -r requirements.txt
+# "~=1.68" means "1.68 or a newer 1.x version", so bug fixes come in
+# but big breaking changes do not.
+
+streamlit~=1.68      # the frontend (app.py)
+fastapi~=0.166       # the backend API (backend/api.py)
+uvicorn~=0.56        # the server that runs FastAPI
+httpx~=0.29          # making HTTP requests (to TMDB and to our API)
+python-dotenv~=1.2   # reading the TMDB token from .env
+pydantic~=2.14       # data models (backend/models.py)
+jinja2~=3.1          # HTML templates (backend/main.py, old experiment)

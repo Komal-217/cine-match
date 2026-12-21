@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CineMatch</title>
+
+<body>
+
+    <h1>Welcome to CineMatch, {{ username }}!</h1>
+
+    <p>Your personal movie discovery platform.</p>
+
+    <h2>Discover Movies</h2>
+
+    {% for movie in movies %}
+
+        <div>
+            <h3>{{ movie.title }}</h3>
+
+            <p>Year: {{ movie.year }}</p>
+
+            <p>Genre: {{ movie.genre }}</p>
+
+            <p>Rating: {{ movie.rating }}/10</p>
+        </div>
+
+    {% endfor %}
+
+</body>
+
+</html>

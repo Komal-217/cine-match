@@ -1,0 +1,7 @@
+# Streamlit settings for this project.
+# Full list of options: https://docs.streamlit.io/develop/api-reference/configuration/config.toml
+
+[client]
+# "viewer" hides developer tools like the Deploy button and most of the ⋮ menu.
+# Change to "auto" (the default) if you want them back while developing.
+toolbarMode = "viewer"
