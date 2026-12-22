@@ -1,4 +1,19 @@
-# Settings for Vercel (the hosting site).
+# Project settings. Vercel (the hosting site) reads this file.
+
+[project]
+name = "cine-match"
+version = "0.1.0"
+requires-python = ">=3.12"
+# The libraries the online backend needs. Vercel installs these from here,
+# not from requirements.txt. Streamlit and Jinja2 are left out on purpose:
+# they are only for the old local versions (app.py, backend/main.py).
+dependencies = [
+    "fastapi~=0.166",
+    "httpx~=0.29",
+    "pydantic~=2.14",
+    "python-dotenv~=1.2",
+]
+
 # Tells Vercel which file holds the FastAPI app: backend/api.py, variable "app".
 [tool.vercel]
 entrypoint = "backend.api:app"
