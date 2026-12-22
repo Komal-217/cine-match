@@ -3,7 +3,11 @@
 
 // ---------- 1. Settings ----------
 
-const API_URL = "http://127.0.0.1:8000";
+// Where the backend is.
+// - On your computer the website runs on port 5500 and the backend on 8000.
+// - Online (Vercel) both share one address, so "" means "this same site".
+const RUNNING_LOCALLY = location.port === "5500";
+const API_URL = RUNNING_LOCALLY ? "http://127.0.0.1:8000" : "";
 const API_TIMEOUT = 45000;   // milliseconds; longer than the backend's worst case (38s)
 const IMAGE_URL = "https://image.tmdb.org/t/p";
 

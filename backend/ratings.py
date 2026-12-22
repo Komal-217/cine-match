@@ -7,11 +7,22 @@ There are no accounts yet. Each browser makes up a random visitor id,
 so one browser = one vote per title.
 """
 
+import os
 import sqlite3
+import tempfile
 from contextlib import closing
 from pathlib import Path
 
-DATABASE = Path(__file__).parent.parent / "ratings.db"
+PROJECT_FOLDER = Path(__file__).parent.parent
+
+# On your computer the file sits in the project folder.
+# Online (Vercel) the project folder is read-only, so we use the temporary
+# folder instead. Files there get wiped now and then, so online ratings are
+# not kept for good. A real online database would fix that later.
+if os.access(PROJECT_FOLDER, os.W_OK):
+    DATABASE = PROJECT_FOLDER / "ratings.db"
+else:
+    DATABASE = Path(tempfile.gettempdir()) / "ratings.db"
 
 
 def connect():

@@ -14,18 +14,18 @@ Awards come from [Wikidata](https://www.wikidata.org/).
 ## How it works
 
 ```
-Website (frontend/)  →  FastAPI (backend/api.py)  →  TMDB API
+Website (public/)  →  FastAPI (backend/api.py)  →  TMDB API
 HTML, CSS, JavaScript    the backend                  movie data
 ```
 
 | File | What it does |
 |---|---|
-| `frontend/index.html` | The structure of the page |
-| `frontend/style.css` | The look |
-| `frontend/app.js` | Decides which page to show |
-| `frontend/report.js` | Draws the report: facts, rating, awards, reviews |
-| `frontend/guide.js` | The "Help me choose" questions |
-| `frontend/helpers.js` | Shared tools: typing effect, talking to the API |
+| `public/index.html` | The structure of the page |
+| `public/style.css` | The look |
+| `public/app.js` | Decides which page to show |
+| `public/report.js` | Draws the report: facts, rating, awards, reviews |
+| `public/guide.js` | The "Help me choose" questions |
+| `public/helpers.js` | Shared tools: typing effect, talking to the API |
 | `app.py` | The first version of the website, made with Streamlit |
 | `backend/api.py` | All API routes (see them at `/docs`) |
 | `backend/titles.py` | Search, details, reviews and recommendations |
@@ -61,7 +61,7 @@ HTML, CSS, JavaScript    the backend                  movie data
 
 5. **Start the website** (terminal 2):
    ```
-   python -m http.server 5500 --directory frontend
+   python -m http.server 5500 --directory public
    ```
    Open http://localhost:5500
 

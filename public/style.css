@@ -1,0 +1,464 @@
+/* CSS = the LOOK of the page.
+   A rule is:  selector { property: value; }
+   ".name" selects class="name", "#name" selects id="name". */
+
+
+/* ---------- 1. Theme ----------
+   Variables: change a colour here and it changes everywhere. */
+:root {
+  --space: #050b14;
+  --panel: #0e1c2c;
+  --panel-light: #182c42;
+  --line: #2a4560;
+  --glow: #8edcff;
+  --text: #e3edf6;
+  --muted: #9db4c8;
+  --alert: #ffb27a;
+  --good: #8ee6c0;
+
+  --display: "Michroma", "Segoe UI", sans-serif;      /* titles */
+  --body: "Albert Sans", "Segoe UI", sans-serif;      /* normal text */
+  --robot: "Sometype Mono", Consolas, monospace;      /* only for CINE-01's voice */
+
+  /* The soft glow. A bigger last number makes it stronger. */
+  --soft-glow: 0 0 18px rgb(142 220 255 / 0.35);
+
+  /* Two corners cut off, like a spaceship panel. */
+  --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* Make width include padding and borders, so sizes are easier to predict. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--space);
+  color: var(--text);
+  font: 1.0625rem/1.6 var(--body);   /* rem = relative to the user's font size */
+}
+
+h1, h2, h3, p, ul, dl { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: var(--glow); }
+
+h1, h2, .logo { text-shadow: var(--soft-glow); }
+h2 { margin-bottom: 1rem; color: #cfeeff; font: 1.15rem/1.4 var(--display); }
+h3 { font-size: 1.05rem; line-height: 1.3; }
+.facts { color: var(--muted); }
+
+/* A clear outline for people who use the Tab key instead of a mouse. */
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+h1:focus { outline: none; }   /* focused by JavaScript, not by the visitor */
+
+/* Hidden on screen, but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.button {
+  padding: 0.8rem 1.6rem;
+  background: var(--glow);
+  color: #04101a;
+  border: 0;
+  clip-path: var(--cut);
+  font: 700 1rem/1.4 var(--body);
+  cursor: pointer;
+}
+.button:hover { background: #c3edff; }
+.button:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+/* clip-path would cut off an outside outline, so draw it inside. */
+.button:focus-visible { outline-color: #04101a; outline-offset: -6px; }
+
+.text-button {
+  padding: 0.35rem 0;
+  background: none;
+  color: var(--glow);
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+/* ---------- 2. Header, robot and search ---------- */
+.site-header {
+  position: relative;
+  display: flex;             /* Flexbox: lay children out in one direction */
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 3.5rem 1.25rem 3rem;
+  text-align: center;
+}
+
+/* Sonar rings spreading out from the robot. ::before is an extra element
+   made by CSS, only for decoration. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -160px;
+  background:
+    radial-gradient(circle at 50% 190px, rgb(60 120 165 / 0.35), transparent 420px),
+    repeating-radial-gradient(circle at 50% 190px, transparent 0 78px, rgb(142 220 255 / 0.13) 79px 80px);
+  mask-image: radial-gradient(circle at 50% 190px, #000 80px, transparent min(600px, 90vw));
+}
+
+.logo {
+  color: var(--text);
+  font: clamp(1.7rem, 6vw, 3.25rem)/1.2 var(--display);   /* min, ideal, max */
+  text-decoration: none;
+}
+
+.robot {
+  flex: none;
+  width: 170px;
+  padding: 14px;
+  background: linear-gradient(#c9dbe8, #6f8ca3);
+  border-radius: 40px 40px 26px 26px;
+}
+
+.visor {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20%;
+  height: 66px;
+  overflow: hidden;
+  background: #04101a;
+  border-radius: 28px 28px 18px 18px;
+}
+
+.eye {
+  width: 16px;
+  height: 24px;
+  background: var(--glow);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgb(142 220 255 / 0.7);
+}
+
+/* Scanning: the eyes become one bar of light that sweeps the visor. */
+.robot[data-state="scanning"] .eye { opacity: 0; }
+.robot[data-state="scanning"] .visor::after {
+  content: "";
+  position: absolute;
+  left: 38%;
+  width: 24%;
+  height: 10px;
+  background: var(--glow);
+  border-radius: 5px;
+  box-shadow: 0 0 20px 3px rgb(142 220 255 / 0.7);
+  animation: scan 0.9s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  from { transform: translateX(-110%); }
+  to   { transform: translateX(110%); }
+}
+
+/* Error: narrowed orange eyes. */
+.robot[data-state="error"] .eye {
+  height: 6px;
+  background: var(--alert);
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgb(255 178 122 / 0.7);
+}
+
+.robot-message {
+  max-width: 40rem;
+  min-height: 3.2em;
+  color: #bfe6f8;
+  font: 1.05rem/1.6 var(--robot);
+  text-shadow: var(--soft-glow);
+  overflow-wrap: anywhere;
+}
+.robot[data-state="error"] + .robot-message { color: var(--alert); }
+
+/* Typing effect: the part not typed yet is there, but invisible.
+   ::after draws the cursor; "absolute" means it takes up no space. */
+.waiting { opacity: 0; }
+.typing .typed::after {
+  content: "";
+  position: absolute;
+  width: 0.5em;
+  height: 1.1em;
+  margin: 0.2em 0 0 2px;
+  background: var(--glow);
+}
+
+.search { display: flex; gap: 0.6rem; width: 100%; max-width: 40rem; }
+.search input {
+  flex: 1;                   /* take all the space the button leaves */
+  min-width: 0;
+  padding: 0.8rem 1.1rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #5d7f9b;
+  border-radius: 3px;
+  font: inherit;
+}
+.search input::placeholder { color: var(--muted); }
+
+.paths { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.75rem; }
+.paths a { padding: 0.35rem 0; }
+.path-main { font-weight: 700; text-shadow: var(--soft-glow); }
+body[data-view="home"] .path-main {
+  padding: 0.8rem 1.4rem;
+  background: var(--panel-light);
+  clip-path: var(--cut);
+  text-decoration: none;
+}
+body[data-view="home"] .path-main:hover { background: var(--line); }
+body[data-view="home"] .path-main:focus-visible { outline-offset: -5px; }
+
+/* On every page except home the header is a compact control bar.
+   "&" means "the selector outside": body when it is not the home page. */
+body:not([data-view="home"]) {
+  & .site-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 26rem);
+    grid-template-areas:
+      "logo  logo    paths"
+      "robot message search";
+    align-items: center;
+    gap: 1rem 1.5rem;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 2rem;
+    text-align: left;
+  }
+  & .site-header::before { display: none; }
+  & .logo { grid-area: logo; font-size: 1.35rem; }
+  & .paths { grid-area: paths; justify-self: end; flex-wrap: nowrap; gap: 1.1rem; font-size: 0.95rem; white-space: nowrap; }
+  & .search { grid-area: search; }
+  & .robot-message { grid-area: message; align-content: center; }
+  & .robot { grid-area: robot; width: 96px; padding: 8px; border-radius: 24px 24px 16px 16px; }
+  & .visor { height: 40px; border-radius: 17px 17px 11px 11px; }
+  & .eye { width: 10px; height: 15px; }
+  & .robot[data-state="error"] .eye { height: 4px; }
+}
+
+
+/* ---------- 3. Lists of titles ---------- */
+main { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+main > section, .pair { margin-top: 3.5rem; }
+
+/* CSS Grid: as many columns as fit, each at least 21rem wide.
+   This one line makes it work on phones and big screens. */
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  gap: 2rem 1.75rem;
+}
+.result { display: flex; align-items: flex-start; gap: 1rem; color: inherit; text-decoration: none; }
+.result .poster { flex: none; width: 120px; }
+.card-text { min-width: 0; overflow-wrap: anywhere; }   /* let the text shrink */
+.result:hover h3, .tile:hover h3 { color: var(--glow); text-decoration: underline; }
+
+.overview { margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.5; }
+/* Cut long text after a few lines with "..." */
+.overview, .review-text.short {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1.75rem 1rem;
+}
+.tile { display: block; color: inherit; text-decoration: none; }
+.tile h3 { margin-top: 0.6rem; font-size: 1rem; }
+.tile .facts { font-size: 0.9rem; line-height: 1.4; }
+
+/* Posters and cast photos share one shape: 2 wide, 3 tall.
+   Fixing the shape stops the page jumping while images load. */
+.poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--panel);
+  border-radius: 3px;
+}
+.no-image {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.picks-summary, .not-this { margin-bottom: 1.5rem; color: var(--muted); }
+.retry { text-align: center; }
+
+
+/* ---------- 4. Report ---------- */
+.backdrop {
+  width: 100%;
+  height: clamp(180px, 36vw, 420px);
+  object-fit: cover;
+  object-position: center 25%;
+  clip-path: var(--cut);
+  /* Fade the bottom of the picture into the page. */
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+
+.report {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+/* Pull the report up so the poster overlaps the backdrop. */
+.backdrop + .report { position: relative; margin-top: -7rem; }
+.backdrop + .report .report-text { padding-top: 5rem; }
+
+.report h1 { font: clamp(1.4rem, 4vw, 2.4rem)/1.25 var(--display); overflow-wrap: anywhere; }
+.report-text h2 { margin-bottom: 0.5rem; }
+.tagline { margin-top: 0.5rem; color: var(--muted); font-size: 1.15rem; font-style: italic; }
+.storyline { max-width: 68ch; }   /* ch = width of one character */
+
+.fact-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1.25rem;
+}
+.report-text .fact-list { margin: 1.5rem 0 2rem; }
+.fact-list dt { color: var(--muted); }
+.fact-list dd { margin: 0; font-weight: 600; }
+
+/* Rating: ten cells that light up like a power meter. */
+.rate { min-width: 0; margin: 1.25rem 0 0; padding: 0; border: 0; }
+.rate legend { margin-bottom: 0.5rem; padding: 0; font-weight: 700; }
+.rate .facts { margin-top: 0.6rem; font-size: 0.95rem; line-height: 1.45; }
+.cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.cells label { position: relative; cursor: pointer; }
+.cells input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.cells span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  background: var(--panel-light);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.cells label:hover span { background: var(--line); color: var(--text); }
+.cells .lit span, .cells .lit:hover span { background: var(--glow); color: #04101a; font-weight: 700; }
+/* The real radio button is invisible, so show its focus on the cell. */
+.cells input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 2px; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+.awards li { padding: 0.4rem 0 0.4rem 1.75rem; line-height: 1.45; }
+.awards li::before { content: "🏆"; display: inline-block; width: 1.75rem; margin-left: -1.75rem; }
+
+.cast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  gap: 1.75rem 1rem;
+}
+.cast h3 { margin-top: 0.6rem; font-size: 1rem; }
+.cast .facts { font-size: 0.9rem; line-height: 1.35; }
+
+.review-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 2.5rem 2rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+.good h3, .good strong { color: var(--good); }
+.bad h3, .bad strong { color: var(--alert); }
+.review {
+  margin-top: 1rem;
+  padding: 1rem 1.15rem;
+  background: var(--panel);
+  clip-path: var(--cut);
+}
+.review-by { color: var(--muted); overflow-wrap: anywhere; }
+.review-text { margin-top: 0.35rem; font-size: 0.98rem; white-space: pre-line; overflow-wrap: anywhere; }
+
+
+/* ---------- 5. Help me choose ---------- */
+.guide { max-width: 46rem; margin: 1.5rem auto 0; }
+.guide fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.progress { display: flex; gap: 6px; margin-bottom: 2rem; }
+.progress span { flex: 1; height: 5px; background: var(--panel-light); }
+.progress .lit { background: var(--glow); box-shadow: 0 0 10px rgb(142 220 255 / 0.4); }
+
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: 0.75rem; }
+.option { position: relative; cursor: pointer; }
+.option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.option span {
+  display: block;
+  padding: 0.95rem 1.2rem;
+  background: var(--panel-light);
+  clip-path: var(--cut);
+  font-weight: 600;
+}
+.option:hover span { background: var(--line); }
+.option input:checked + span { background: var(--glow); color: #04101a; }
+.option input:disabled + span { background: var(--panel); color: #7f97ab; cursor: not-allowed; }
+.option input:focus-visible + span { outline: 3px solid var(--text); outline-offset: -5px; }
+.option input:checked:focus-visible + span { outline-color: #04101a; }
+
+.guide-buttons { display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+
+/* While answering, the question is the most important thing on the page. */
+body[data-view="guide"] .robot-message { font-size: 1.25rem; }
+
+
+/* ---------- 6. Footer ---------- */
+.site-footer {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.site-footer p:first-child { font-family: var(--robot); }
+
+
+/* ---------- 7. Special cases ---------- */
+
+/* Media query: these rules only apply on screens up to 900px wide. */
+@media (max-width: 900px) {
+  body:not([data-view="home"]) {
+    & .site-header {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "logo   logo"
+        "robot  message"
+        "search search"
+        "paths  paths";
+    }
+    & .search { max-width: none; }
+    & .paths { justify-self: start; justify-content: flex-start; flex-wrap: wrap; gap: 0 1.1rem; }
+  }
+}
+
+@media (max-width: 700px) {
+  .paths { gap: 0.25rem 1.25rem; }
+  .report, .pair { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .pair { gap: 3rem; }
+  .report-side .poster { width: 150px; }
+  .backdrop + .report { margin-top: -5rem; }
+  .backdrop + .report .report-text { padding-top: 0; }
+  .cast, .tiles { grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); }
+}
+
+/* Some people get dizzy from motion and turn it off in their settings.
+   (typeText in helpers.js checks this too.) */
+@media (prefers-reduced-motion: reduce) {
+  .robot[data-state="scanning"] .visor::after { animation: none; }
+}

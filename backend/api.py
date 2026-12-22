@@ -3,8 +3,9 @@ import logging
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from backend import awards, ratings, titles
 from backend.models import MovieDetails, NewRating
@@ -60,7 +61,12 @@ def call_tmdb(tmdb_function, *args):
 
 
 @app.get("/")
-def home():
+def home(request: Request):
+    # Online (Vercel), the main address should show the website itself.
+    # Vercel serves the files in public/ for us, so we send visitors there.
+    # On your computer (localhost) the website runs separately on port 5500.
+    if request.url.hostname not in ("127.0.0.1", "localhost"):
+        return RedirectResponse("/index.html")
     return {
         "message": "Welcome to CineMatch API!",
         "status": "Running"
@@ -86,7 +92,7 @@ def movie_details(movie_id: int):
     return simplify_movie(raw)                     # small, clean answer
 
 
-# ---------- Movies, series and anime (used by frontend/) ----------
+# ---------- Movies, series and anime (used by the website in public/) ----------
 # The two routes above are kept for the older Streamlit version.
 
 # Literal = only these exact words are allowed. Anything else gets a 422 error.
