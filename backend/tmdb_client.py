@@ -22,13 +22,17 @@ BASE_URL = "https://api.themoviedb.org/3"
 TIMEOUT = httpx.Timeout(8.0, connect=4.0)
 
 # ---- Retries ----
-# A flaky network often fails once and works on the next try,
-# so we try up to 3 times, waiting a little longer between each try.
-MAX_ATTEMPTS = 3
-RETRY_WAITS = [0.5, 1.0]   # seconds to wait after try 1 and after try 2
+# This network often cuts new connections, but each cut only costs about 0.2s.
+# So we try up to 6 times, waiting a little longer between each try.
+MAX_ATTEMPTS = 6
+RETRY_WAITS = [0.2, 0.4, 0.8, 1.0, 1.0]   # seconds to wait after each failed try
 
-# Worst case: 3 tries x 12s + 1.5s of waiting = about 38s.
-# The Streamlit frontend waits 45s, so the backend always gives up first
+# Slow failures (timeouts) are different: 6 of those would take over a minute.
+# So we do not start another try once this many seconds have passed.
+RETRY_BUDGET = 25
+
+# Worst case: 25s + 1s of waiting + one last try of 12s = about 38s.
+# The websites wait 45s, so the backend always gives up first
 # and can send its clear error message ("Unable to connect to TMDB").
 
 # Some TMDB answers are worth retrying too: 429 = "too many requests",
@@ -46,7 +50,12 @@ RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
 # Reusing one Client (instead of httpx.get each time) also keeps the
 # connection to TMDB open between requests, so later requests are faster.
 client = httpx.Client(
-    transport=httpx.HTTPTransport(local_address="0.0.0.0"),
+    transport=httpx.HTTPTransport(
+        local_address="0.0.0.0",
+        # Keep unused connections open for 60s (normally 5s). This network
+        # sometimes cuts NEW connections, so we want to open fewer of them.
+        limits=httpx.Limits(max_keepalive_connections=10, keepalive_expiry=60),
+    ),
     timeout=TIMEOUT,
 )
 
@@ -63,12 +72,17 @@ def tmdb_get(endpoint, params=None):
         "accept": "application/json"
     }
 
+    start = time.monotonic()   # a stopwatch: only differences matter
+
     for attempt in range(1, MAX_ATTEMPTS + 1):
 
         is_last_attempt = attempt == MAX_ATTEMPTS
 
         try:
             response = client.get(url, headers=headers, params=params)
+
+            if time.monotonic() - start > RETRY_BUDGET:
+                is_last_attempt = True
 
             if response.status_code in RETRY_STATUS_CODES and not is_last_attempt:
                 logger.warning(
@@ -87,7 +101,7 @@ def tmdb_get(endpoint, params=None):
         # connection cut (your WinError 10054), or a timeout.
         except httpx.TransportError as error:
 
-            if is_last_attempt:
+            if is_last_attempt or time.monotonic() - start > RETRY_BUDGET:
                 raise   # give up: api.py turns this into a 503
 
             logger.warning(

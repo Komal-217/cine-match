@@ -8,7 +8,7 @@ FastAPI uses them to:
   3. show the exact shape on the /docs page.
 """
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CastMember(BaseModel):
@@ -31,3 +31,9 @@ class MovieDetails(BaseModel):
     backdrop_path: str | None = None
     directors: list[str] = []
     cast: list[CastMember] = []
+
+
+class NewRating(BaseModel):
+    """What the browser sends when someone rates a title."""
+    visitor: str = Field(min_length=8, max_length=64)
+    score: int = Field(ge=1, le=10)   # ge = greater or equal, le = less or equal

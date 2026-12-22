@@ -1,21 +1,36 @@
 # CineMatch 🎬
 
-A movie search website. Search any film and get a full report: storyline,
-tagline, rating, runtime, director, genres and the top cast with photos.
+A website about movies, series and anime, presented by a robot called CINE-01.
 
-Movie data comes from [TMDB](https://www.themoviedb.org/).
+- **Search** a title and get a full report: storyline, genre, release date,
+  cast and roles, director and crew, awards, and what to watch next
+- **Honest reviews**, sorted into good, bad and mixed
+- **Rate** any title yourself
+- **Help me choose**: answer a few questions and get recommendations
+
+Titles, images and reviews come from [TMDB](https://www.themoviedb.org/).
+Awards come from [Wikidata](https://www.wikidata.org/).
 
 ## How it works
 
 ```
-Browser  →  Streamlit (app.py)  →  FastAPI (backend/api.py)  →  TMDB API
-             the frontend           the backend                 movie data
+Website (frontend/)  →  FastAPI (backend/api.py)  →  TMDB API
+HTML, CSS, JavaScript    the backend                  movie data
 ```
 
 | File | What it does |
 |---|---|
-| `app.py` | The website you see (Streamlit) |
-| `backend/api.py` | API routes: `/search` and `/movie/{id}` |
+| `frontend/index.html` | The structure of the page |
+| `frontend/style.css` | The look |
+| `frontend/app.js` | Decides which page to show |
+| `frontend/report.js` | Draws the report: facts, rating, awards, reviews |
+| `frontend/guide.js` | The "Help me choose" questions |
+| `frontend/helpers.js` | Shared tools: typing effect, talking to the API |
+| `app.py` | The first version of the website, made with Streamlit |
+| `backend/api.py` | All API routes (see them at `/docs`) |
+| `backend/titles.py` | Search, details, reviews and recommendations |
+| `backend/awards.py` | Awards from Wikidata |
+| `backend/ratings.py` | Saves visitors' ratings in `ratings.db` (SQLite) |
 | `backend/tmdb_client.py` | Talks to TMDB and simplifies its answers |
 | `backend/models.py` | The shape of the data the API returns |
 
@@ -46,14 +61,12 @@ Browser  →  Streamlit (app.py)  →  FastAPI (backend/api.py)  →  TMDB API
 
 5. **Start the website** (terminal 2):
    ```
-   streamlit run app.py
+   python -m http.server 5500 --directory frontend
    ```
-   It opens at http://localhost:8501
+   Open http://localhost:5500
+
+   The older Streamlit version still works too: `streamlit run app.py`
 
 ## Built with
 
-Python · Streamlit · FastAPI · httpx · Pydantic · TMDB API
-
-## Next
-
-A hand-built HTML/CSS/JavaScript frontend in `frontend/`.
+HTML · CSS · JavaScript · Python · FastAPI · Streamlit · httpx · Pydantic · TMDB API
